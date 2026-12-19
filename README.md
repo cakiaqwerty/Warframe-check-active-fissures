@@ -43,5 +43,5 @@ DISCORD_WEBHOOK_URL = <YOUR_DISCORD_WEBHOOK_API>
 ![Screenshot](img/Untitled.jpg)
 
 To improve:
-1. Allow custom tracked missions in Docker Images.
-2. Optimisation, currently using nested for loop. In the future use hashmap(?)
+1. Change to Hash Lookup --> Hash Join
+2. Separate each mission to have its own SP only
