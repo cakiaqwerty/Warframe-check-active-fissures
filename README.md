@@ -1,3 +1,7 @@
+# Last Update
+Added Tau Cascade and Harvest from the new Tau Omnia Fissures.
+Allow specific missions be set to SP only.
+
 # Monitor Warframe Worldstate API and Send Alert via Discord Webhook
 
 # Installation Option A: Docker
@@ -44,4 +48,3 @@ DISCORD_WEBHOOK_URL = <YOUR_DISCORD_WEBHOOK_API>
 
 To improve:
 1. Change to Hash Lookup --> Hash Join
-2. Separate each mission to have its own SP only
