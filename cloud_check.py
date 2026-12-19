@@ -55,11 +55,11 @@ def main():
                     mission_type, relic_tier, sp_status = (match_fissure_details(mission,fissure))
 
                     send_alert(
-                        f"🔥 Active fissure: "
+                        f"🔔 Active fissure: "
                         f"{mission_type} | "
                         f"{relic_tier} | "
                         f"SP: {sp_status}\n"
-                        f"⏰ Expires in: "
+                        f"⏱️ Expires in: "
                         f"<t:{time_end(raw_expiry_ms)}:R>"
                     )
 
