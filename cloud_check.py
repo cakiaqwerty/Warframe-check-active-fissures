@@ -7,63 +7,53 @@ from config.tracked_missions import TRACKED_MISSIONS
 
 INTERVAL = 60  # seconds
 
+# Store missions by node_num for Hash Map
+MISSIONS_BY_NODE = {m["node_num"]: m for m in TRACKED_MISSIONS}
+
 
 def main():
-
     already_alerted = {}
 
     while True:
         try:
+            current_time_ms = int(time.time() * 1000)
 
-            current_time_ms =  int(time.time() * 1000)
-
-            expired_nodes = []
-
-            for node, expiry_ms in already_alerted.items():
-
-                if expiry_ms + 60000 < current_time_ms: # 60 secs buffer
-                    expired_nodes.append(node)
-
+            expired_nodes = [
+                node for node, expiry_ms in already_alerted.items()
+                if expiry_ms + 60000 < current_time_ms  # 60 secs buffer
+            ]
             for node in expired_nodes:
-                del already_alerted[node] # Remove expired from already_alerted
+                del already_alerted[node]
 
             fissures = get_fissures()
 
-            for mission in TRACKED_MISSIONS:
-                for fissure in fissures:
+            for fissure in fissures:
+                node = fissure.get("Node")
 
-                    node = fissure.get("Node")
+                mission = MISSIONS_BY_NODE.get(node)  # "hash join" lookup
+                if mission is None:
+                    continue  # skip untracked nodes
 
-                    if mission.get("SteelPath", False):
-                        if node != mission["node_num"]:
-                            continue
-                        if not fissure.get("Hard"):
-                            continue
+                if mission.get("SteelPath", False) and not fissure.get("Hard"):
+                    continue  # skip normal Path fissures
 
-                    else:
-                        if node != mission["node_num"]:
-                            continue
+                if node in already_alerted:
+                    continue
 
-                    raw_expiry_ms = int(
-                        fissure["Expiry"]["$date"]["$numberLong"]
-                    )
+                raw_expiry_ms = int(fissure["Expiry"]["$date"]["$numberLong"])
 
-                    # Skip already alerted
-                    if node in already_alerted:
-                        continue
+                mission_type, relic_tier, sp_status = match_fissure_details(mission, fissure)
 
-                    mission_type, relic_tier, sp_status = (match_fissure_details(mission,fissure))
+                send_alert(
+                    f"🔔 Active fissure: "
+                    f"{mission_type} | "
+                    f"{relic_tier} | "
+                    f"SP: {sp_status}\n"
+                    f"⏱️ Expires in: "
+                    f"<t:{time_end(raw_expiry_ms)}:R>"
+                )
 
-                    send_alert(
-                        f"🔔 Active fissure: "
-                        f"{mission_type} | "
-                        f"{relic_tier} | "
-                        f"SP: {sp_status}\n"
-                        f"⏱️ Expires in: "
-                        f"<t:{time_end(raw_expiry_ms)}:R>"
-                    )
-
-                    already_alerted[node] = raw_expiry_ms
+                already_alerted[node] = raw_expiry_ms
 
         except Exception as e:
             send_alert(f"⚠️ Error occurred: {e}")
