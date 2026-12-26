@@ -1,6 +1,19 @@
 # Last Update
-Added Tau Cascade and Harvest from the new Tau Omnia Fissures.
+Added Tau Cascade and Harvest from the new Tau Omnia Fissures.\
 Allow specific missions be set to SP only.
+
+# Known issue as of Update 45.0.5
+The same Fissure node cannot have both its Normal Path (NP) and Steel Path (SP) versions active at the same time.\
+Since there are relatively few Tau Nodes in the Fissure pool, the same Tau Node may appear a second time, causing the newer instance to override the existing one.
+
+For example:
+- Harvest SP appears at 12:00 and is scheduled to expire at 14:00.
+- Harvest NP (Normal Path) appears at 12:30, overriding the SP version.
+
+However, if the newer instance expires before the original one, the original instance will reappear and remain active until its scheduled expiration.\
+For example, if Harvest NP expires at 13:30, Harvest SP will reappear and remain active until 14:00.
+
+I'm not sure if this interaction is intentional by DE's part, but if it persists until the big update, I will need to modify the script accordingly.
 
 # Monitor Warframe Worldstate API and Send Alert via Discord Webhook
 
